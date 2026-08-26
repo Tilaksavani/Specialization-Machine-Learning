@@ -1,0 +1,13 @@
+image,condition,pixel_agreement,mean_iou,classes
+street1.jpg,dark,98.84268757327081,86.6213457387885,"__background__, car, person"
+street1.jpg,blur,96.57129249706917,62.579952282883575,"__background__, car, person"
+street1.jpg,low_contrast,99.00837118991794,89.05280685949975,"__background__, car, person"
+street1.jpg,motion_blur,96.65161562133646,66.34710607685115,"__background__, car, person"
+street2.jpg,dark,99.78276877761414,97.7898164423825,"__background__, bus"
+street2.jpg,blur,95.657074883879,55.394595223550624,"__background__, bus"
+street2.jpg,low_contrast,99.76379290812281,97.61346076804213,"__background__, bus"
+street2.jpg,motion_blur,92.89962614704883,13.528179464051906,"__background__, bus, person"
+street3.jpg,dark,99.51541073945918,96.18723013004363,"__background__, bicycle, person"
+street3.jpg,blur,94.77845059592465,52.224678972285,"__background__, bicycle, car, person"
+street3.jpg,low_contrast,99.33919646289888,94.5276610552072,"__background__, bicycle, person"
+street3.jpg,motion_blur,92.21333141099576,31.38107791446983,"__background__, person"

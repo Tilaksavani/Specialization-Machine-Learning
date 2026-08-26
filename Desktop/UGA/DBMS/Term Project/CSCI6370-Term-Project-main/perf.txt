@@ -1,0 +1,124 @@
+perf.txt
+Project: Forkboxd / MealTrack Restaurant Meal Logger and Discovery App
+
+------------------------------------------------------------
+Index 1: Restaurant price search index
+------------------------------------------------------------
+CREATE INDEX idx_restaurants_price ON restaurants(price_range);
+
+Affected route/page:
+GET /restaurants?priceRange=?
+
+query:
+SELECT restaurant_id, name, categories, price_range, score, ratings, full_address
+FROM restaurants
+WHERE price_range = '$$'
+ORDER BY name
+LIMIT 100;
+
+Time before index: ______ ms
+Time after index: ______ ms
+
+Explanation:
+This index improves restaurant filtering by price range.
+
+------------------------------------------------------------
+Index 2: Restaurant category search index
+------------------------------------------------------------
+CREATE INDEX idx_restaurants_categories ON restaurants(categories(100));
+
+Affected route/page:
+GET /restaurants?keyword=?
+
+Affected query:
+SELECT restaurant_id, name, categories, price_range, score, ratings, full_address
+FROM restaurants
+WHERE categories LIKE 'Pizza%'
+ORDER BY name
+LIMIT 100;
+
+Time before index: ______ ms
+Time after index: ______ ms
+
+Explanation:
+This index supports category-based restaurant discovery. Prefix matching such as 'Pizza%' can use the index more effectively than '%Pizza%'.
+
+------------------------------------------------------------
+Index 3: Menu items by restaurant index
+------------------------------------------------------------
+CREATE INDEX idx_menu_items_restaurant ON menu_items(restaurant_id);
+
+Affected route/page:
+GET /restaurants/{restaurantId}
+
+Affected query:
+SELECT item_id, restaurant_id, menu_section, item_name, description, price
+FROM menu_items
+WHERE restaurant_id = 1
+ORDER BY menu_section, item_name;
+
+Time before index: ______ ms
+Time after index: ______ ms
+
+Explanation:
+This index improves menu lookup for a selected restaurant.
+
+------------------------------------------------------------
+Index 4: User meal diary index
+------------------------------------------------------------
+CREATE INDEX idx_meal_logs_user ON meal_logs(user_id);
+
+Affected route/page:
+GET /diary
+
+Affected query:
+SELECT
+    ml.log_id,
+    ml.log_date,
+    mi.item_id,
+    mi.item_name,
+    mi.menu_section,
+    mi.price,
+    r.restaurant_id,
+    r.name AS restaurant_name
+FROM meal_logs ml
+JOIN menu_items mi ON ml.item_id = mi.item_id
+JOIN restaurants r ON mi.restaurant_id = r.restaurant_id
+WHERE ml.user_id = 1
+ORDER BY ml.log_date DESC, ml.log_id DESC;
+
+Time before index: ______ ms
+Time after index: ______ ms
+
+Explanation:
+This index improves loading the logged-in user’s food diary.
+
+------------------------------------------------------------
+Index 5: Restaurant reviews index
+------------------------------------------------------------
+CREATE INDEX idx_reviews_restaurant ON reviews(restaurant_id);
+
+Affected route/page:
+GET /restaurants/{restaurantId}
+
+Affected query:
+SELECT
+    rv.review_id,
+    rv.user_id,
+    u.username,
+    rv.restaurant_id,
+    r.name AS restaurant_name,
+    rv.rating,
+    rv.review_text,
+    rv.review_date
+FROM reviews rv
+JOIN users u ON rv.user_id = u.user_id
+JOIN restaurants r ON rv.restaurant_id = r.restaurant_id
+WHERE rv.restaurant_id = 1
+ORDER BY rv.review_date DESC, rv.review_id DESC;
+
+Time before index: ______ ms
+Time after index: ______ ms
+
+Explanation:
+This index improves restaurant detail pages because reviews are retrieved by restaurant_id.
